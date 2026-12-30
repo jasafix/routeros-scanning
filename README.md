@@ -63,16 +63,19 @@ Probe ringan dan read-only untuk melihat apakah endpoint `/jsproxy` WebFig meres
 
 ### Termux (Android)
 
+Cara paling stabil: pakai paket native Termux yang sudah prebuilt untuk `cryptography`, `bcrypt`, dan `PyNaCl` supaya `pip` tidak perlu mengompilasi Rust/C dari source.
+
 ```bash
-pkg update
+pkg update && pkg upgrade
 pkg install python git
+pkg install python-cryptography python-bcrypt python-pynacl
 git clone https://github.com/jasafix/routeros-scanning.git
 cd routeros-scanning
 pip install -r requirements-termux.txt
 ./mikrotrick-termux.sh
 ```
 
-Atau langsung:
+Atau langsung dari folder project:
 
 ```bash
 pip install -r requirements-termux.txt
@@ -81,12 +84,15 @@ python3 mikrotrick_gui.py --web
 
 Web GUI berjalan di `http://127.0.0.1:8765/` dan otomatis dibuka lewat `termux-open-url` / browser. Hentikan dengan `Ctrl+C`.
 
-Kalau `cryptography` gagal di-build di Termux:
+Kalau tetap perlu build dari source (misalnya tanpa paket native di atas), jangan pakai `rustup` di Termux — gunakan paket Termux:
 
 ```bash
-pkg install rust clang openssl libffi
+pkg install python rust clang openssl libffi libsodium binutils pkg-config
+SODIUM_INSTALL=system pip install pynacl
 pip install -r requirements-termux.txt
 ```
+
+Jika masih error, kirim output lengkap perintah `pip install -r requirements-termux.txt` beserta hasil `python --version` dan `pip --version`.
 
 Shortcut Termux:Widget:
 
@@ -313,7 +319,7 @@ Jalankan lewat wrapper `./mikrotrick-gui-linux.sh` (memilih TMPDIR yang cukup ru
 ## Troubleshooting
 
 - **`paramiko` tidak ada**: `pip install paramiko` (atau `pip install -r requirements-termux.txt`).
-- **`cryptography` gagal build di Termux**: `pkg install rust clang openssl libffi` lalu install ulang requirement.
+- **`cryptography`/`bcrypt`/`PyNaCl` gagal build di Termux**: install paket native dulu: `pkg install python-cryptography python-bcrypt python-pynacl`, lalu jalankan ulang `pip install -r requirements-termux.txt`. Jangan gunakan `rustup` di Termux; jika perlu compiler gunakan `pkg install rust clang openssl libffi libsodium binutils pkg-config`.
 - **WebFig replay error `--token or --password is required`**: beri `--token <s2d>` atau `--password <pw>` untuk capture token dulu.
 - **IP publik ditolak**: default hanya IP privat; tambahkan `--allow-public` atau centang **Izinkan IP publik** di GUI (hanya untuk target yang berizin).
 - **Desktop Linux tidak muncul**: jalankan `mikrotrick-gui-linux.sh`, cek log `~/.cache/mikrotrick/gui.log`; wrapper memilih TMPDIR dengan ruang bebas ≥300 MB.
