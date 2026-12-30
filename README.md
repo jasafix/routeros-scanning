@@ -66,19 +66,19 @@ Probe ringan dan read-only untuk melihat apakah endpoint `/jsproxy` WebFig meres
 Cara paling stabil: pakai paket native Termux yang sudah prebuilt untuk `cryptography`, `bcrypt`, dan `PyNaCl` supaya `pip` tidak perlu mengompilasi Rust/C dari source.
 
 ```bash
-pkg update && pkg upgrade
-pkg install python git
-pkg install python-cryptography python-bcrypt python-pynacl
+pkg update && pkg upgrade -y
+pkg install -y python python-pip git
+pkg install -y python-cryptography python-bcrypt python-pynacl
 git clone https://github.com/jasafix/routeros-scanning.git
 cd routeros-scanning
-pip install -r requirements-termux.txt
+python -m pip install -r requirements-termux.txt
 ./mikrotrick-termux.sh
 ```
 
 Atau langsung dari folder project:
 
 ```bash
-pip install -r requirements-termux.txt
+python -m pip install -r requirements-termux.txt
 python3 mikrotrick_gui.py --web
 ```
 
@@ -87,9 +87,9 @@ Web GUI berjalan di `http://127.0.0.1:8765/` dan otomatis dibuka lewat `termux-o
 Kalau tetap perlu build dari source (misalnya tanpa paket native di atas), jangan pakai `rustup` di Termux — gunakan paket Termux:
 
 ```bash
-pkg install python rust clang openssl libffi libsodium binutils pkg-config
-SODIUM_INSTALL=system pip install pynacl
-pip install -r requirements-termux.txt
+pkg install python python-pip rust clang openssl libffi libsodium binutils pkg-config
+SODIUM_INSTALL=system python -m pip install pynacl
+python -m pip install -r requirements-termux.txt
 ```
 
 Jika masih error, kirim output lengkap perintah `pip install -r requirements-termux.txt` beserta hasil `python --version` dan `pip --version`.
@@ -318,6 +318,7 @@ Jalankan lewat wrapper `./mikrotrick-gui-linux.sh` (memilih TMPDIR yang cukup ru
 
 ## Troubleshooting
 
+- **`pip: .../python3.12: bad interpreter: No such file or directory` setelah `pkg upgrade` di Termux**: Python sudah naik versi (mis. 3.12 → 3.14) tetapi skrip `pip` lama masih menunjuk interpreter lama. Jalankan `pkg update && pkg upgrade -y`, lalu `pkg install -y python python-pip` (atau `pkg reinstall -y python-pip`), `hash -r`, dan gunakan `python -m pip install -r requirements-termux.txt`.
 - **`paramiko` tidak ada**: `pip install paramiko` (atau `pip install -r requirements-termux.txt`).
 - **`cryptography`/`bcrypt`/`PyNaCl` gagal build di Termux**: install paket native dulu: `pkg install python-cryptography python-bcrypt python-pynacl`, lalu jalankan ulang `pip install -r requirements-termux.txt`. Jangan gunakan `rustup` di Termux; jika perlu compiler gunakan `pkg install rust clang openssl libffi libsodium binutils pkg-config`.
 - **WebFig replay error `--token or --password is required`**: beri `--token <s2d>` atau `--password <pw>` untuk capture token dulu.
