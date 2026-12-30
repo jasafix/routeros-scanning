@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.build-venv/
+.build-venv-win/
+build/
+dist/
+dist-nuitka/
+*.spec
+*.log
+nuitka-crash-report.xml
+license.key
+*.key
+protect/
+.router-test.env

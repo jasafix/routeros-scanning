@@ -1,0 +1,3 @@
+# Termux / web GUI only (no PyQt6 required)
+paramiko>=3.4
+cryptography>=42
